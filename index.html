@@ -733,7 +733,9 @@ function closeChat(){document.getElementById('chat-panel').classList.remove('ope
 
 async function startChat(mode,profileContext){
   chatMode=mode||'day_zero';
+  document.getElementById('cp-label').textContent='Waking up…';
   showTyping();
+  const wakeMsg=addMsg('agent','_Connecting to your discovery agent — this can take up to 15 seconds on first load…_');
   try{
     const body={mode:chatMode};
     if(profileContext) body.profile_context=profileContext;
@@ -741,8 +743,10 @@ async function startChat(mode,profileContext){
     const d=await r.json();
     if(!r.ok)throw new Error(d.detail||'Failed to start');
     chatSid=d.session_id;chatMaxQ=d.max_questions;chatQ=1;
+    wakeMsg.remove();
     removeTyping();addMsg('agent',d.message);updateProg(1,chatMaxQ);enableIn();
   }catch(e){
+    wakeMsg.remove();
     removeTyping();
     addMsg('agent','⚠️ '+e.message+'\n\n*Make sure ANTHROPIC_API_KEY is set in Railway → Variables.*');
   }
@@ -806,7 +810,7 @@ function addMsgBubble(role,text){
   el.appendChild(div);el.scrollTop=el.scrollHeight;
   return b;
 }
-function addMsg(role,text){addMsgBubble(role,text);}
+function addMsg(role,text){return addMsgBubble(role,text);}
 function md(t){
   return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/^## (.+)$/gm,'<h2>$1</h2>')
